@@ -23,6 +23,7 @@
 class Solution {
 public:
 	int canCompleteCircuit(std::vector<int>& gas, std::vector<int>& cost);
+	int canCompleteCircuit2(std::vector<int>& gas, std::vector<int>& cost);
 };
 
 #endif //SOLUTION_HPP
