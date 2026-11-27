@@ -66,7 +66,7 @@ int main()
 			{
 				.coins = {3,7,405,436},
 				.amount = 8839,
-				.expected = 2
+				.expected = 25
 			},
 		});
 

@@ -23,20 +23,19 @@
 int Solution::coinChange(std::vector<int>& coins, int amount)
 {
 	int fewest = -1;
-	enum e_state { LEFT = 0, RIGHT, DONE }; // NOLINT(*-enum-size)
 
-	std::vector<std::vector<int>> out;
-
-	struct Frame { std::vector<int> denominations; int amount; std::vector<int> coins; e_state state;};
+	struct Frame {
+		int index;
+		int amount;
+		int count;
+	};
 
 	std::vector<Frame> stack;
-	stack.reserve(2UL * coins.size());
 
-	stack.push_back(Frame{
-		.denominations = coins,
+	stack.push_back({
+		.index = (int)coins.size() - 1,
 		.amount = amount,
-		.coins = std::vector<int>(),
-		.state = LEFT
+		.count = 0,
 	});
 
 	while (!stack.empty()) {
@@ -44,55 +43,31 @@ int Solution::coinChange(std::vector<int>& coins, int amount)
 		stack.pop_back();
 
 		if (fr.amount == 0) {
-			out.push_back(fr.coins);
+			if (fewest == -1 || fr.count < fewest)
+				fewest = fr.count;
 			continue;
 		}
-		if (fr.amount < 0) {
+
+		if (fr.amount < 0 || fr.index < 0)
 			continue;
+
+		if (fewest != -1 && fr.count >= fewest)
+			continue;
+
+		stack.push_back({
+			fr.index - 1,
+			fr.amount,
+			fr.count
+		});
+
+		if (fr.amount >= coins[fr.index]) {
+			stack.push_back({
+				fr.index,
+				fr.amount - coins[fr.index],
+				fr.count + 1
+			});
 		}
 
-		switch (fr.state)
-		{
-			case LEFT: {
-				fr.state = RIGHT;
-				stack.push_back(fr);
-				if (!fr.denominations.empty() && fr.amount - fr.denominations.back() >= 0) {
-					fr.coins.push_back(fr.denominations.back());
-					stack.push_back(Frame{
-						.denominations = fr.denominations,
-						.amount = fr.amount - fr.denominations.back(),
-						.coins = fr.coins,
-						.state = LEFT
-					});
-				}
-				[[fallthrough]];
-			}
-			case RIGHT: {
-				fr.state = DONE;
-				stack.push_back(fr);
-				fr.denominations.pop_back();
-				if (!fr.denominations.empty()) {
-					stack.push_back(Frame{
-						.denominations = fr.denominations,
-						.amount = fr.amount,
-						.coins = fr.coins,
-						.state = LEFT
-					});
-				}
-				[[fallthrough]];
-			}
-			case DONE:
-				break;
-			default:
-				;
-		}
-
-	}
-
-	for (const std::vector<int>& vec : out)
-	{
-		if (vec.size() < (size_t)fewest)
-			fewest = (int)vec.size();
 	}
 
 	return fewest;
