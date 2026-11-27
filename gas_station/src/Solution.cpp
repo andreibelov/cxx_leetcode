@@ -27,37 +27,25 @@
  */
 int Solution::canCompleteCircuit(std::vector<int> &gas, std::vector<int> &cost)
 {
-	int total_gas_available = 0;
-	int total_cost_needed = 0;
+	size_t	start = 0;
+	size_t	n = gas.size();
 
-	for (int &station : gas)
-		total_gas_available += station;
+	int	acc = 0;
 
-	for (int &stop : cost)
-		total_cost_needed += stop;
+	for (size_t curr = 0; curr < n * 2;) {
+		size_t loc = curr % n;
 
-	if (total_gas_available < total_cost_needed)
-		return -1;
+		acc += gas[loc] - cost[loc];
 
-	size_t n = gas.size();
-
-	for (size_t i = 0; i < n; ++i) {
-		int acc = 0;
-		size_t j = 0;
-
-		while (j < n) {
-
-			size_t curr = (i + j) % n;
-
-			acc += gas[curr] - cost[curr];
-
-			if (acc < 0)
-				break;
-			j++;
+		if (acc < 0) {
+			start = curr + 1;
+			acc = 0;
 		}
 
-		if (j == n)
-			return (int)i;
+		curr++;
+
+		if (curr - start == n)
+			return (int)(start % n);
 	}
 
 	return -1;
