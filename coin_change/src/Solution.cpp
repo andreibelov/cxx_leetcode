@@ -22,6 +22,7 @@
  */
 int Solution::coinChange(std::vector<int>& coins, int amount)
 {
+	std::sort(coins.begin(), coins.end());
 	int fewest = -1;
 
 	struct Frame {
@@ -30,13 +31,13 @@ int Solution::coinChange(std::vector<int>& coins, int amount)
 		int count;
 	};
 
-	std::vector<Frame> stack;
-
-	stack.push_back({
+	std::vector<Frame> stack = {
+		{
 		.index = (int)coins.size() - 1,
 		.amount = amount,
 		.count = 0,
-	});
+		},
+	};
 
 	while (!stack.empty()) {
 		Frame fr = stack.back();
@@ -51,20 +52,29 @@ int Solution::coinChange(std::vector<int>& coins, int amount)
 		if (fr.amount < 0 || fr.index < 0)
 			continue;
 
+		const int largest = coins[fr.index];
+		const int smallest = coins.front();
+
+		const int lower = (fr.amount / largest) + static_cast<int>(fr.amount % largest != 0);
+		const int upper = fr.amount / smallest;
+
+		if (lower > upper) /* No possible combination */
+			continue;
+
 		if (fewest != -1 && fr.count >= fewest)
 			continue;
 
 		stack.push_back({
-			fr.index - 1,
-			fr.amount,
-			fr.count
+			.index = fr.index - 1,
+			.amount = fr.amount,
+			.count = fr.count
 		});
 
 		if (fr.amount >= coins[fr.index]) {
 			stack.push_back({
-				fr.index,
-				fr.amount - coins[fr.index],
-				fr.count + 1
+				.index = fr.index,
+				.amount = fr.amount - coins[fr.index],
+				.count = fr.count + 1
 			});
 		}
 

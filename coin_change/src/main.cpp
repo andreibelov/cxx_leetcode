@@ -68,6 +68,11 @@ int main()
 				.amount = 8839,
 				.expected = 25
 			},
+			{
+				.coins = {411,412,413,414,415,416,417,418,419,420,421,422},
+				.amount = 9864,
+				.expected = 24
+			},
 		});
 
 	for (Input& test: inputs)
