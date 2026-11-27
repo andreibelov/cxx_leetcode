@@ -21,6 +21,8 @@
 #include <algorithm>
 
 class Solution {
+private:
+	int _coinChangeExplicitStack(std::vector<int>& denoms, int amount);
 public:
 	int coinChange(std::vector<int>& denoms, int amount);
 };

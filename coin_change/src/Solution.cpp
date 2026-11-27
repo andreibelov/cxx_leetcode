@@ -11,6 +11,7 @@
 /* ************************************************************************** */
 
 #include "Solution.hpp"
+#include <climits>
 #include <numeric>
 
 /**
@@ -22,14 +23,24 @@
  */
 int Solution::coinChange(std::vector<int>& coins, int amount)
 {
+	return _coinChangeExplicitStack(coins, amount);
+}
+
+int Solution::_coinChangeExplicitStack(std::vector<int>& coins, int amount)
+{
 	std::sort(coins.begin(), coins.end());
-	int fewest = -1;
+	int fewest = INT_MAX;
 
 	struct Frame {
 		int index;
 		int amount;
 		int count;
 	};
+
+	std::vector<std::vector<int>> visited(
+		coins.size(),
+		std::vector<int>(amount + 1, INT_MAX)
+	);
 
 	std::vector<Frame> stack = {
 		{
@@ -44,8 +55,7 @@ int Solution::coinChange(std::vector<int>& coins, int amount)
 		stack.pop_back();
 
 		if (fr.amount == 0) {
-			if (fewest == -1 || fr.count < fewest)
-				fewest = fr.count;
+			fewest = std::min(fewest, fr.count);
 			continue;
 		}
 
@@ -58,11 +68,19 @@ int Solution::coinChange(std::vector<int>& coins, int amount)
 		const int lower = (fr.amount / largest) + static_cast<int>(fr.amount % largest != 0);
 		const int upper = fr.amount / smallest;
 
-		if (lower > upper) /* No possible combination */
+		if (lower > upper) /* no combination possible */
 			continue;
 
-		if (fewest != -1 && fr.count >= fewest)
+		if (fr.count + lower >= fewest)
 			continue;
+
+		/* dominance pruning */
+		int& previous = visited[fr.index][fr.amount];
+
+		if (previous <= fr.count)
+			continue;
+
+		previous = fr.count;
 
 		stack.push_back({
 			.index = fr.index - 1,
@@ -70,15 +88,17 @@ int Solution::coinChange(std::vector<int>& coins, int amount)
 			.count = fr.count
 		});
 
-		if (fr.amount >= coins[fr.index]) {
+		if (fr.amount >= largest) {
 			stack.push_back({
-				.index = fr.index,
-				.amount = fr.amount - coins[fr.index],
-				.count = fr.count + 1
+				fr.index,
+				fr.amount - largest,
+				fr.count + 1
 			});
 		}
 
 	}
 
-	return fewest;
+	return fewest == INT_MAX
+				? (-1)
+				: fewest;
 }
